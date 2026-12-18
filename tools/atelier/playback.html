@@ -1,0 +1,120 @@
+<!doctype html><meta charset="utf-8"><canvas></canvas>
+<script type="module">
+import * as T from '../Vesper/Vendor/three/build/three.module.js';
+import {character,costume} from '../Vesper/Renderer/crimson.mjs';
+import {StudioLighting} from '../Vesper/Renderer/lighting.mjs';
+import {Life,clamp} from '../Vesper/Renderer/life.mjs';
+import {smooth} from '../Vesper/Renderer/behaviour.mjs';
+const world=new T.Scene();
+const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+const W=1056,H=1188;
+renderer.setSize(W,H);
+const camera=new T.OrthographicCamera(-1,1,1,-1,.1,12);
+const backdrop=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  uniforms:{clock:{value:0},ground:{value:0},shadow:{value:.3},shift:{value:0}},
+  vertexShader:'varying vec2 coords; void main(){coords=uv; gl_Position=vec4(position.xy,.9999,1.);}',
+  fragmentShader:`
+    varying vec2 coords;
+    uniform float clock,ground,shadow,shift;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(172.97,74.77)))*42813.169);}
+    void main(){
+      vec2 uv=coords;
+      vec2 xy=(uv-vec2(.5,.53))*vec2(.889,1.);
+      float r=length(xy);
+      vec3 ink=vec3(.078,.06,.123);
+      vec3 dusk=vec3(.369,.195,.309);
+      vec3 col=mix(ink,dusk,exp(-r*r*6.53));
+      col+=vec3(.051,.019,.036)*exp(-9.*dot(xy-vec2(-.21,.31),xy-vec2(-.21,.31)));
+      float gleam=0.;
+      for(int i=0;i<3;i++){
+        float f=float(i);
+        float a=atan(xy.y,xy.x);
+        float radius=.365+.029*f+.013*sin(2.*a+2.*f+clock*.074);
+        gleam+=.098*(1.-smoothstep(.00005,.00097,abs(r-radius)))*(.74+.26*sin(4.*a+f));
+      }
+      vec2 grid=uv*vec2(7.,8.);
+      vec2 id=floor(grid);
+      float seed=hash(id);
+      vec2 q=fract(grid)-vec2(.2+.6*seed,.2+.6*hash(id+17.33));
+      q.y+=.047*sin(clock*.47+seed*28.3);
+      float star=pow(max(0.,1.-pow(abs(q.x)*18.,.53)-pow(abs(q.y)*10.,.57)),1.37);
+      float twinkle=.55+.45*sin(clock*(1.+seed)+seed*102.);
+      gleam+=(star+exp(-dot(q,q)*1800.)*.29)*twinkle*step(.14,seed);
+      vec2 floorUV=(uv-vec2(.5+shift,ground))*vec2(2.94,43.);
+      float border=1.-smoothstep(.01,.041,abs(length(floorUV)-.894));
+      col+=vec3(.71,.49,.42)*(gleam+.28*border*shadow);
+      col-=exp(-dot(floorUV,floorUV)*1.8)*.173*shadow;
+      gl_FragColor=vec4(col,1.);
+    }`,
+  depthWrite:false,depthTest:false
+}));
+backdrop.renderOrder=-100;backdrop.frustumCulled=false;world.add(backdrop);
+const sessions=[
+ [0,'peace',.42,1.027,1.201,.685,1.337,.221,-.067],
+ [4,'focus',.32,1.17,1.184,.942,1.278,-.126,.074],
+ [8,'kitten',1.92,1.03,1.17,.77,1.292,.29,-.091],
+ [12,'melancholy',1.64,1.922,.841,1.976,.869,-.211,.219],
+ [16,'rap',1.46,2.033,.879,1.923,.85,.247,-.22],
+ [20,'waltz',3.31,1.986,.852,2.113,.825,-.23,.187],
+ [24,'idol',1.712,1.941,.879,1.928,.853,.259,-.152],
+ [28,'butterfly',1.479,1.227,1.176,1.327,1.203,-.318,.165],
+ [32,'bloom',2.172,1.231,1.183,.856,1.279,-.198,.117],
+ [36,'paws',.339,1.058,1.187,.829,1.307,.188,-.082],
+ [40.03,'end']
+];
+window.ready=character('../Vesper/Assets/Crimson.glb').then(model=>{
+  world.add(model.root);
+  const rig=new StudioLighting(renderer,world,camera,model);
+  const looks=[
+    ['ruby','rose',false],['ruby','honey',false],['ruby','rose',true],
+    ['noir','moon',true],['ruby','stage',false],['emerald','silk',true],
+    ['lilac','stage',false],['snow','moon',true],['ruby','rose',false],['ruby','rose',false]
+  ];
+  let clip=-1,l;
+  window.renderPose=(frame,fps,capture=false)=>{
+    const t=frame/fps;
+    const index=sessions.findLastIndex(row=>row[0]<=t);
+    const [start,action,pre,h0,y0,h1,y1,a0,a1]=sessions[index];
+    const end=sessions[index+1][0];
+    const u=smooth((t-start)/(end-start));
+    if(index!==clip){
+      clip=index;l=new Life(model);
+      const [color,key,cape]=looks[index];
+      costume(model,color,true,cape,index===5,index===5,true,index===1||index===4);
+      rig.configure({quality:'ultra',light:key,exposure:.998,musicLight:true});
+      for(let f=0;f<27;f++)l.update(1/fps);
+      l.play(action);
+      for(let f=0;f<Math.round(pre*fps);f++)l.update(1/fps);
+    }
+    const a=T.MathUtils.lerp(a0,a1,u);
+    const beat=t*2;
+    const music=index>=3&&index<=6;
+    const stimulus={x:.24*Math.sin(t*1.94)+a*.3,y:.144*Math.sin(.984*t),music,beat:Math.exp(-5*(beat%1)),
+      intensity:.59+.29*Math.sin(.78539*beat),beatId:1+Math.floor(beat),tempo:120,energy:.67,
+      passage:index===6?'lift':'pulse'};
+    l.update(1/fps,stimulus);
+    const height=T.MathUtils.lerp(h0,h1,u),y=T.MathUtils.lerp(y0,y1,u);
+    let offset=0;
+    if(height<1.6){
+      const p=model.bones.Head.node.getWorldPosition(new T.Vector3());
+      offset=(p.x*Math.cos(a)-p.z*Math.sin(a))*.56*smooth((1.6-height)/.74);
+      if(action==='bat')offset+=.067*u;
+    }
+    const d=height/2;
+    camera.top=d;camera.bottom=-d;camera.left=-d*W/H;camera.right=-camera.left;
+    camera.position.set(4*Math.sin(a)+offset*Math.cos(a),y,4*Math.cos(a)-offset*Math.sin(a));
+    camera.lookAt(offset*Math.cos(a),y,-offset*Math.sin(a));
+    camera.updateProjectionMatrix();
+    backdrop.material.uniforms.clock.value=t;
+    backdrop.material.uniforms.ground.value=.5-y/height;
+    backdrop.material.uniforms.shadow.value=1-l.seat*.83;
+    backdrop.material.uniforms.shift.value=-offset*H/(W*height);
+    backdrop.visible=false;
+    rig.prepare(stimulus,l);
+    backdrop.visible=true;
+    renderer.render(world,camera);
+    return renderer.domElement.toDataURL('image/jpeg',.974).split(',')[1];
+  };
+  return true;
+});
+</script>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; media-src 'self' data: blob:">
+  <title>Vesper</title>
+  <link rel="stylesheet" href="app.css"><link rel="stylesheet" href="tiles.css"><link rel="stylesheet" href="extras.css"><link rel="stylesheet" href="files.css">
+  <script defer src="../Vendor/lucide/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+  <aside>
+    <div class="brand"><div class="emblem"><i data-lucide="moon-star"></i></div>Vesper</div>
+    <nav id="nav"></nav>
+    <section id="history"><div class="label">Недавние</div><div id="recent"></div></section>
+    <footer>
+      <button id="options"><i data-lucide="settings-2"></i>Настройки</button>
+      <div id="connection"><b></b><span>Проверяю ИИ</span></div>
+    </footer>
+  </aside>
+  <header>
+    <strong id="title"></strong>
+    <div class="spacer"></div>
+    <button hidden id="danceStop" data-command="stopDance" title="Остановить танцы"><i data-lucide="pause"></i></button>
+    <button id="voice" title="Озвучивать ответы"></button>
+    <button id="desktop" title="Персонаж поверх окон"></button>
+    <b></b>
+    <button data-command="minimize" title="Свернуть"><i data-lucide="minus"></i></button>
+    <button data-command="maximize" title="Развернуть"><i data-lucide="square"></i></button>
+    <button data-command="hide" title="Скрыть в трей" class="close"><i data-lucide="x"></i></button>
+  </header>
+  <main>
+    <div id="chat" class="page">
+      <div class="row topbar">
+        <div class="seg" id="modes"></div><div class="spacer"></div>
+        <button id="files" class="quiet" title="Файлы на компьютере" aria-label="Файлы"><i data-lucide="folder-open"></i></button>
+        <button id="new" class="quiet" title="Новый разговор"><i data-lucide="square-pen"></i></button>
+        <button id="export" class="quiet" title="Сохранить разговор"><i data-lucide="download"></i></button>
+        <button id="delete" class="quiet" title="Удалить разговор"><i data-lucide="trash-2"></i></button>
+      </div>
+      <div class="row" id="gameBar" hidden></div>
+      <article id="messages"></article>
+      <div class="compose">
+        <div id="suggestions"></div>
+        <div class="editor">
+          <div id="attachPreview"></div>
+          <textarea id="input" rows="2" maxlength="4000" placeholder="Напиши Крул…" spellcheck="false"></textarea>
+          <div class="row">
+            <button title="Добавить Office, PDF, текст, код или изображение" data-command="attach"><i data-lucide="paperclip"></i></button>
+            <button title="Сделать снимок экрана для чата" data-command="screen"><i data-lucide="scan-line"></i></button>
+            <button id="stopAudio" title="Остановить озвучку" hidden><i data-lucide="audio-lines"></i>Стоп</button>
+            <div class="spacer"></div><small id="micText"></small>
+            <button id="mic" data-command="mic" title="Голосовой ввод"><i data-lucide="mic"></i></button>
+            <button id="send" class="accent" title="Отправить"><i data-lucide="arrow-up"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="content" class="page" hidden></div>
+  </main>
+  <section id="studio">
+    <div class="halo"></div><div class="constellation"></div>
+    <div class="row studioHead">
+      <div><h2 id="name">Крул</h2><small id="mood">Рядом с тобой</small></div>
+      <div class="spacer"></div>
+      <button id="speakPreview" title="Послушать голос"><i data-lucide="audio-lines"></i><span>Голос</span></button>
+      <button title="Фотостудия" id="photoOpen"><i data-lucide="camera"></i></button>
+      <button title="Исходный ракурс" id="reset"><i data-lucide="rotate-ccw"></i></button>
+      <button title="Крупный план" id="zoom"><i data-lucide="zoom-in"></i></button>
+      <button title="Рассмотреть модель" id="focusModel"><i data-lucide="maximize-2"></i></button>
+    </div>
+    <div class="platform"></div>
+    <div id="photoArea"><div id="photoFrame"></div></div>
+    <canvas id="model" title="Тяни для поворота, крути колесо для приближения"></canvas>
+    <div class="gestures"></div>
+    <section id="photoPanel" tabindex="-1"></section>
+  </section>
+  <div id="toast" hidden></div>
+  <dialog id="dialog"><h3></h3><div id="dialogBody"></div><div class="row"><button id="cancel">Отмена</button><button id="confirm" class="accent">Удалить</button></div></dialog>
+  <script type="module" src="app.mjs"></script>
+</body></html>

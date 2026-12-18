@@ -1,0 +1,54 @@
+# Runtime resources and model weights are not part of the public source repo.
+/app/Assets/
+/app/Models/
+/app/VoiceDesign/
+/app/Bridge/
+/app/Orbit/bin/
+/app/Orbit/obj/
+/app/Voice/bin/
+/app/Voice/obj/
+/app/node_modules/
+/app/debug.log
+/app/FileChecks/
+/app/FileTest-*/
+
+# Build outputs, installers and local design-time artefacts
+/dist/
+/stage/
+/releases/
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.gguf
+*.onnx
+*.mp4
+*.wav
+*.exe
+*.dll
+*.pdb
+*.ico
+*.png
+*.jpg
+*.jpeg
+*.webp
+!app/Vendor/**/*.woff2
+
+# Test / tool side effects
+/FileTest-*/
+/FileChecks/
+/tools/**/node_modules/
+/tools/**/__pycache__/
+__pycache__/
+*.pyc
+*.tmp
+*.log
+
+# Local preferences and editor state
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

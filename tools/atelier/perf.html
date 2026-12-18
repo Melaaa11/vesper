@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0}canvas{width:100vw;height:100vh}</style><canvas></canvas>
+<script type="module">
+import {Stage} from '../Vesper/Renderer/stage.mjs';
+window.ready=Stage.create(document.querySelector('canvas'),true).then(stage=>{
+  const measure={n:0,cost:0,total:0,render:0,lost:0,raf:0,first:0,last:0,max:0};
+  const real=stage.draw.bind(stage);
+  function time(t){measure.raf++;requestAnimationFrame(time)}
+  stage.style({style:'ruby',cape:true,pins:true});
+  stage.draw=()=>{
+    const now=performance.now();
+    real();
+    measure.render+=performance.now()-now;
+    measure.n++;
+    if(measure.last){
+      const dt=now-measure.last;measure.total+=dt;measure.max=Math.max(measure.max,dt);
+      if(dt>55)measure.lost++;
+    }
+    measure.last=now;
+  };
+  window.controller=stage;
+  const tick=stage.motion.update.bind(stage.motion);
+  stage.motion.update=(dt,input)=>{
+    const start=performance.now();
+    tick(dt,input);
+    measure.cost+=performance.now()-start;
+  };
+  window.stats=()=>({
+    fps:(measure.n-1)*1000/measure.total,
+    avgGPU:measure.render/measure.n,avgCPU:measure.cost/measure.n,
+    clock:stage.motion.time,raf:measure.raf,render:measure.n,lost:measure.lost,
+    extent:stage.extent,max:measure.max,triangles:stage.renderer.info.render.triangles,
+    ratio:stage.renderer.getPixelRatio(),visible:document.visibilityState
+  });
+  window.resetStats=()=>{for(const key of Object.keys(measure))measure[key]=0};
+  window.run=()=>{
+    requestAnimationFrame(time);
+    stage.start(60);stage.angle=.12;
+    stage.motion.play('wave',true);
+  };
+  return true;
+});
+</script>

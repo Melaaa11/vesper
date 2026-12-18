@@ -1,0 +1,121 @@
+VESPER 4.0   /   18.12.2026
+
+Модули готовой сборки
+
+✔ the eyes acquire a target before the neck, and the neck catches up (2.9429ms)
+✔ speech pauses include an eyelid cue and head response (0.6584ms)
+✔ pausing a timer preserves its exact remaining time across restoration (1.4444ms)
+✔ off-screen widget bounds recover on the current monitor (0.2222ms)
+✔ weather and rate parsers handle nominal, negative temperatures and empty responses (0.7353ms)
+✔ widget gets only its relevant data, and cannot create extra windows (1.1386ms)
+✔ converts hours and minutes before Russian synthesis (3.2601ms)
+✔ accepts a measured Vosk transcription of Krul, ignores an unrelated utterance (1.3858ms)
+✔ queues audio in order and interrupts a pending reply without resuming stale speech (202.8333ms)
+✔ loads the Blender export, all clips, facial shapes and all clothing states (6955.5539ms)
+✔ the 50 named actions and seating are callable in Russian (2.3851ms)
+✔ a walk stays within one monitor, including negative origins (0.2331ms)
+✔ a nearby free upper edge wins, an unsafe or distant edge cannot capture a drag (0.1873ms)
+✔ do not latch on to a stale window after another drag starts (0.296ms)
+✔ a short sound is ignored, a sustained 120 bpm pulse activates and releases dance (0.3656ms)
+✔ optional shared typing follows activity timestamps only and releases after inactivity (0.206ms)
+✔ real Office archives roundtrip Unicode text, symbols and numeric columns (663.471ms)
+✔ tables keep quoted separators, zero prefixes and potentially active formulas as text (8.2ms)
+✔ excerpts include relevant passages and explicitly mark omissions (2.765ms)
+✔ file requests have explicit paths, text and scope, and do not capture conversations (19.5016ms)
+✔ a change is conditional on the original revision, with byte-for-byte undo (144.7911ms)
+✔ duplicate filenames, voice and code require a visible review, no paths from outside the chosen folders (65.0332ms)
+✔ existing Office files are patched and validated, including spreadsheet append (650.3847ms)
+✔ CP1251, UTF-8 BOM, UTF-16LE and CRLF survive a literal edit (126.3926ms)
+✔ bounded visual chains reject invalid file provenance, URL and loops, retain edited choices (1.9583ms)
+✔ failed actions take the failure branch, repeats are explicit and a delay can be stopped (1.8224ms)
+✔ seat uses clear portions of top edge, protects caption controls and moves with the frame (1.185ms)
+✔ shrink, lower rail and reversible adjustment on a negative-origin monitor (0.3063ms)
+✔ speech, a call, notification, missing classifier and repeated identical measurements cannot start music (2.7648ms)
+✔ triple time, genre tags, moods and user selection have clear priorities, never turn speech into a dance (3.4002ms)
+✔ the dress, hair, ribbons and cape move relative to their anchor, while feet keep contact (581.2976ms)
+✔ an autonomous session includes separate scenes, independent smiles, eyelids and gaze (2132.108ms)
+✔ sustained edge seating stays attached, turns a page and never shows the freestanding seat (671.573ms)
+✔ typing, touch and playback interrupt or release automatic activities (241.118ms)
+✔ quaternion interpolation stays on the same arc during each gesture and across interruptions (9984.0704ms)
+✔ skinned props are present only for their own baked clips (13.5561ms)
+✔ direct communication, touch and drag always beat a sustained music signal, with a quiet interval before resuming (550.1341ms)
+✔ idle activities cannot silently start a dance, even when the shuffle bag cycles (2.1321ms)
+✔ matching thirteen different genre tags and the Cyrillic aliases (3.9952ms)
+✔ sustained beats, style override, pause, release and missing session (2.5212ms)
+✔ spectral features affect the fallback classification at identical tempo (0.2612ms)
+✔ adaptive choreography detects breaks and lifts at two volume levels, resets per track (0.6961ms)
+✔ decodes spoken times and calendar boundaries (3.3108ms)
+✔ parses only explicit local instructions (1.4166ms)
+✔ isolates voice activation from unrelated speech and stale recognition (0.5081ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14406.7341
+
+Интерфейс и файлы
+
+PASS 10 desktop widgets and custom tile 13
+PASS genre changes
+PASS visual command save edit actions loops conditions
+PASS photo scrub, sizes, resolution, expression, alpha, theme
+PASS game facts, question drafts, PDF, paper, calculator, chess
+PASS real files, version check, UI apply and undo, voice request, code, spreadsheet, PDF, local generation
+PASS imported, animated, removed copy GLB
+PASS imported, animated, removed copy VRM 1.0
+PASS COMPONENTS 
+
+Речь и модель
+
+3D 226 53
+3D 226 53
+Visemes 101 0.999727362826808
+Audio completed
+Second profile and stop OK
+Custom speech preview OK
+PASS
+
+Окна
+
+PASS 10 native window switches, HWND_TOPMOST recovery, show/hide, no focus
+
+PASS returned to start
+
+SAT bottom offset 0.2999999999999545 height 230 steps 26
+RETURN original size and position exact
+USER MOVE preserved
+SHRINK first 277
+FREE alternative bottom, changes 2 2
+PASS exit restoration
+
+Blender
+
+VERIFIED 53 markers 11089 frames 1474 animation actions
+
+Музыкальный фильтр из установленной версии, локальный тест без микрофона
+music 122 1638 ms, music 0.721/0.986/0.996/0.999/1 speech 0/0/0/0/0 raw yes 122
+speech 223 2696 ms, music 0/0/0/0.001/0.051 speech 0.055/0.944/0.981/0.994/1 raw yes 0
+voicecall 54 989 ms, music 0/0/0/0.001/0.01 speech 0.011/0.931/0.983/0.995/1 raw yes 0
+notification 37 727 ms, music 0.066/0.145/0.237/0.393/0.915 speech 0/0.002/0.003/0.004/0.007 raw yes 15
+sine 41 729 ms, music 0.039/0.092/0.115/0.198/0.349 speech 0.001/0.001/0.001/0.001/0.001 raw yes 1
+quiet 122 1456 ms, music 0.714/0.982/0.993/0.998/1 speech 0/0/0/0/0.001 raw yes 122
+talkOnMusic 122 1493 ms, music 0.095/0.704/0.837/0.92/0.998 speech 0/0.081/0.241/0.477/0.969 raw yes 119
+sequence 126 1479 ms, music 0/0/0.001/0.954/1 speech 0/0/0.877/0.99/1 raw yes 42
+voicecall {} []
+voicecall {"call":true} []
+speech {} []
+speech {"call":true} []
+sine {} []
+sine {"call":true} []
+notification {} []
+notification {"call":true} []
+music {} [ [ 2255, true, null ] ]
+quiet {} [ [ 2255, true, null ] ]
+music {"call":true} []
+music {"call":true,"player":true} [ [ 2255, true, null ] ]
+sequence {} [ [ 14415, true, null ], [ 27215, false, null ] ]
+talkOnMusic {} [ [ 4495, true, null ], [ 12175, false, null ], [ 14095, true, null ] ]
+120bpm agreement 111 of 111

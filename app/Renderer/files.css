@@ -1,0 +1,28 @@
+.resultFile{margin:11px 0 6px;padding:12px 13px;background:var(--card);border:1px solid var(--line);border-radius:14px;width:100%;display:grid;gap:7px;min-width:0}
+.resultFile .row{min-width:0;gap:5px;flex-wrap:wrap}
+.resultFile button,.fileWorkspace button{font-size:12px;padding:7px 10px;background:#ffffff06}
+.resultFile button.accent{background:var(--pink);color:var(--base)}
+.resultFile button:hover,.fileWorkspace button:hover{background:#ffffff12;color:var(--pink)}
+.resultFile .fileTitle{color:var(--pink);font-weight:700;font-size:14px;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left;background:none;padding:0}
+.resultFile svg,.fileWorkspace svg{height:16px;width:16px;flex-shrink:0}
+.verified{color:var(--green);font-size:11px}
+.fileLocation{user-select:text;overflow-wrap:anywhere;font-size:12px;color:var(--muted);line-height:1.55}
+.previewFile .fileLocation{color:var(--ink)}.fileLocation svg{margin-right:8px;vertical-align:middle;color:var(--pink)}
+#dialog:has(.fileReview,.fileWorkspace){width:min(670px,84vw);max-height:86vh;overflow-y:auto}
+.fileWorkspace .row{justify-content:flex-start;margin:0}
+.fileWorkspace .grid{gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.fileWorkspace select{flex:1;min-width:0;max-width:100%}
+.fileWorkspace .fileLocation{color:var(--pink)}
+.fileWorkspace button{justify-content:flex-start;color:var(--ink);font-weight:600;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.fileWorkspace .grid button{font-size:13px;padding:13px}
+.fileWorkspace .sectionName{margin-top:8px}
+.fileReview pre,.fileCompare{font:13px/1.6 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;overflow:auto;background:#0002;border-radius:10px;max-height:43vh}
+.fileReview pre{padding:10px 12px}
+.fileReview summary{font-size:13px;color:var(--pink);cursor:pointer}
+.fileCompare>div,.fileCompare small{padding:4px 11px}
+.fileCompare .remove{background:#e3255022;color:#ffa6ac}
+.fileCompare .add{background:#30b4781c;color:#a6e4c4}
+.fileCompare .context{color:var(--muted)}
+#stream{animation:workIn 1.4s ease-in-out infinite alternate}
+@keyframes workIn{from{opacity:.79}to{opacity:1}}
+@media(max-width:980px){.topbar .quiet{width:26px;height:28px}.topbar{gap:2px}.topbar .seg button{padding-inline:7px}}

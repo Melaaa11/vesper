@@ -1,0 +1,64 @@
+'use strict';
+const {app,screen,BrowserWindow}=require('electron');
+const {setTimeout:pause}=require('node:timers/promises');
+const {Desktop,Orbit}=require('../Vesper/Core/desktop.cjs');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+app.setPath('userData',path.resolve(__dirname,'../platform-profile'));
+app.whenReady().then(async()=>{
+  const area=screen.getPrimaryDisplay().workArea;
+  const h=Math.min(380,Math.floor(area.height*.46)),w=Math.round(h*.89);
+  const x=area.x+Math.round(.22*area.width),y=area.y+Math.round(.18*area.height);
+  const top=Math.round(y+h*.61);
+  const fixture={opacity:0,show:false,skipTaskbar:true,focusable:false,paintWhenInitiallyHidden:false};
+  const rail=new BrowserWindow({...fixture,x:x-33,y:top,width:588,height:268,title:'Vesper | тест'});
+  const pet=new BrowserWindow({...fixture,x,y,width:w,height:h,frame:false,resizable:false,transparent:true});
+  const changes=[];
+  const settings={windowSeat:true,roam:true};
+  const bridge=new Orbit(path.resolve(__dirname,'../orbit-portable/VesperMotion.exe'),0);
+  const host=new Desktop({pet,screen,settings,bridge,muted:()=>true,emit:(name,payload)=>changes.push([name,payload])});
+  try{
+    rail.showInactive();pet.showInactive();
+    assert.equal(pet.getOpacity(),0);
+    assert.equal(rail.getOpacity(),0);
+    const id=rail.getNativeWindowHandle().readBigUInt64LE(0).toString();
+    const request=bridge.request.bind(bridge);
+    bridge.request=async(cmd)=>{
+      if(cmd.startsWith('fit '))throw Error('test fixture must never adjust windows');
+      const value=await request(cmd);
+      return cmd==='bounds'?value.filter(w=>w.id===id):value;
+    };
+    await pause(260);
+    assert.equal(await bridge.request('check'),'orbit-1');
+    const edges=await bridge.request('bounds');
+    assert.ok(edges.some(e=>e.id===id),'test edge not visible to DWM');
+    const candidate=host.toDip(edges.find(e=>e.id===id));
+    const b=pet.getBounds();
+    pet.setPosition(b.x,candidate.y-Math.round(b.height*.61));
+    assert.ok(await host.dock(true));
+    assert.equal(host.anchor.id,id);
+    console.log('DOCK',host.anchor.x,host.anchor.y,'line',candidate.y);
+    const home=pet.getBounds();
+    rail.setPosition(rail.getBounds().x+78,rail.getBounds().y+64);
+    await pause(100);await host.follow();
+    const moved=pet.getBounds();
+    console.log('FOLLOW',moved.x-home.x,moved.y-home.y);
+    assert.ok(Math.abs((moved.y-home.y)-64)<3.1);
+    assert.ok(Math.abs((moved.x-home.x)-78)<3.1);
+    rail.hide();
+    await pause(100);await host.follow();
+    assert.ok(!host.anchor);
+    assert.ok(changes.some(([n,v])=>n==='edge'&&!v));
+    const initial=pet.getBounds();
+    host.position({walk:true,line:.61,travel:0},false);
+    host.position({walk:true,line:.61,travel:1},false);
+    const to=pet.getBounds();
+    console.log('WALK across',to.x-initial.x);
+    assert.ok(Math.abs(to.x-initial.x)>w*.4);
+    host.position({walk:false,line:.61,travel:0},false);
+    assert.deepEqual(pet.getBounds(),initial);
+    console.log('PASS returned to start');
+  }finally{host.close();pet.destroy();rail.destroy()}
+  app.exit(0);
+}).catch(e=>{console.error(e);app.exit(1)});
+

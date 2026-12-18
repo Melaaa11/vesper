@@ -1,0 +1,49 @@
+<!doctype html><meta charset="utf-8"><canvas></canvas>
+<script type="module">
+import * as T from '../Vesper/Vendor/three/build/three.module.js';
+import {character,costume} from '../Vesper/Renderer/crimson.mjs';
+import {StudioLighting} from '../Vesper/Renderer/lighting.mjs';
+import {Life} from '../Vesper/Renderer/life.mjs';
+const world=new T.Scene();
+const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,preserveDrawingBuffer:true,alpha:true});
+renderer.setSize(760,960);
+renderer.setClearColor(0x41384d);
+const camera=new T.OrthographicCamera(-1,1,1,-1,.1,10);
+window.ready=character('Crimson.glb').then(model=>{
+ world.add(model.root);
+ const rig=new StudioLighting(renderer,world,camera,model);
+ console.log('joints',Object.keys(model.bones).slice(0,20).join(','));
+ console.log('face',JSON.stringify(model.meshes.find(m=>m.name.includes('Iris')).morphTargetDictionary));
+ window.capture=(h,y,angle,action='idle',time=1.63,variant='ruby',cape=false,x=0,mode='preview',lookY=0)=>{
+   const [w,H]=mode==='icon'?[256,256]:mode==='portrait'?[1120,1280]:mode==='sheet'?[412,450]:mode==='faces'?[301,314]:[760,960];
+   renderer.setSize(w,H);
+   renderer.setClearColor(0x41384d,mode==='icon'?0:1); 
+   const [colors,light='rose']=variant.split('/');variant=colors;
+   rig.configure({quality:'ultra',light,shadows:light!=='off'});
+   costume(model,variant.replace('+','').replace('!',''),true,cape,variant.includes('+'),variant.includes('+'),true,variant.includes('!'));
+   const life=new Life(model);
+   life.play(action);
+   for(let f=0;f<Math.round(30*time);f++)life.update(1/30,{x,y:lookY});
+   camera.left=-h*w/H/2;camera.right=-camera.left;camera.top=h/2;camera.bottom=-h/2;
+   camera.position.set(3.2*Math.sin(angle),y,3.2*Math.cos(angle));camera.lookAt(0,y,0);
+   camera.updateProjectionMatrix();
+   rig.prepare({},life);renderer.render(world,camera);
+   return renderer.domElement.toDataURL();
+ };
+ window.montage=(list,cols=4,mode='sheet',cape=true)=>{
+   const face=mode==='faces';
+   const [w,H]=face?[301,314]:[412,450];
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+   canvas.width=w*cols;canvas.height=H*Math.ceil(list.length/cols);
+   for(const [index,[a,time,angle=.12,x=0,height=face?.472:2.08,y=face?1.451:.841,cap=cape,variant='ruby']] of list.entries()){
+     capture(height,y,angle,a,time,variant,cap,x,mode);
+     const left=(index%cols)*w,top=Math.floor(index/cols)*H;
+     ctx.drawImage(renderer.domElement,left,top);
+     ctx.font='bold 14px sans-serif';ctx.fillStyle='#ffeed6';
+     ctx.fillText(a+'  '+time,left+10,top+H-10);
+   }
+   return canvas.toDataURL();
+ };
+ return true;
+});
+</script>
